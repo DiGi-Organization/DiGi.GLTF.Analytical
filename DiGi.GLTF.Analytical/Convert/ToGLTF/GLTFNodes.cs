@@ -73,30 +73,8 @@ namespace DiGi.GLTF.Analytical
                             continue;
                         }
 
-                        // Wind each triangle to follow the face's outward normal; NTS triangulation does not guarantee it.
-                        Vector3D? faceNormal = face.Plane?.Normal;
-                        if (faceNormal is not null)
-                        {
-                            foreach (Triangle3D triangle3D in triangle3Ds_Face)
-                            {
-                                List<Point3D>? points = triangle3D.GetPoints();
-                                if (points is null || points.Count != 3)
-                                {
-                                    continue;
-                                }
-
-                                Point3D p0 = points[0], p1 = points[1], p2 = points[2];
-                                double nx = (p1.Y - p0.Y) * (p2.Z - p0.Z) - (p1.Z - p0.Z) * (p2.Y - p0.Y);
-                                double ny = (p1.Z - p0.Z) * (p2.X - p0.X) - (p1.X - p0.X) * (p2.Z - p0.Z);
-                                double nz = (p1.X - p0.X) * (p2.Y - p0.Y) - (p1.Y - p0.Y) * (p2.X - p0.X);
-
-                                if (nx * faceNormal.X + ny * faceNormal.Y + nz * faceNormal.Z < 0)
-                                {
-                                    triangle3D.Inverse();
-                                }
-                            }
-                        }
-
+                        // Triangulation winds each triangle counter-clockwise about the face's plane normal
+                        // (Planar.ToTriangle3Ds since DiGi.Geometry 0.8.9), outward on this shell.
                         triangle3Ds.AddRange(triangle3Ds_Face);
                     }
                 }
